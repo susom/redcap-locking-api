@@ -206,9 +206,11 @@ class LockingAPI extends AbstractExternalModule
                                 }
                         }
                 }
-                
+
+                $data_table = method_exists('\REDCap', 'getDataTable') ? \REDCap::getDataTable($this->project_id) : "redcap_data";
+
                 // read recorded form status values
-                $sql = "select record, event_id, field_name, value, instance from redcap_data where project_id=".db_escape($this->project_id)." and record='".db_escape($this->record)."' ";
+                $sql = "select record, event_id, field_name, value, instance from $data_table where project_id=".db_escape($this->project_id)." and record='".db_escape($this->record)."' ";
                 $sql .= "and event_id in (".implode(',',array_keys($eventForms)).") ";
                 $sql .= "and field_name in ('".implode("','",$includedFormStatusFields)."') ";
 
