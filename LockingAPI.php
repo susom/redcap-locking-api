@@ -81,7 +81,16 @@ class LockingAPI extends AbstractExternalModule
                 if (!isset($this->user_rights['forms']) || !is_array($this->user_rights['forms'])) {
                         return false;
                 }
-                return isset($this->user_rights['forms'][$formName]) && (int)$this->user_rights['forms'][$formName] > 0;
+                return self::canViewForm($this->user_rights, $formName);
+        }
+
+        /** Any access to a form. REDCap stores 128 for "no access" and higher values for access since the per-form delete right exists; 0 to 3 are the old values. */
+        private static function canViewForm(array $rights, $form)
+        {
+                $right = $rights['forms'][$form] ?? '';
+                return method_exists('\UserRights', 'hasDataViewingRights')
+                    ? !\UserRights::hasDataViewingRights($right, 'no-access')
+                    : in_array((string) $right, ['1', '2', '3'], true);
         }
 
         protected function escapeXml($value) {
